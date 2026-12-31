@@ -1,29 +1,35 @@
 #include "gauss.h"
-#include <math.h> 
+#include <math.h>
 
 int eliminate(Matrix *mat, Matrix *b) {
     int n = mat->r;
 
     for (int i = 0; i < n; i++) {
+        
         int max_row = i;
-        for (int j = i + 1; j < n; j++) {
-            if (fabs(mat->data[j][i]) > fabs(mat->data[max_row][i])) {
-                max_row = j;
+        double max_value = fabs(mat->data[i][i]);
+
+        for (int a = i + 1; a < n; a++) {
+            if (fabs(mat->data[a][i]) > max_value) {
+                max_value = fabs(mat->data[a][i]);
+                max_row = a;
             }
         }
 
-        if (max_row != i) {
-            double *tmp_mat = mat->data[i];
-            mat->data[i] = mat->data[max_row];
-            mat->data[max_row] = tmp_mat;
-
-            double *tmp_b = b->data[i];
-            b->data[i] = b->data[max_row];
-            b->data[max_row] = tmp_b;
-        }
-        if (mat->data[i][i] == 0.0) {
+        if (max_value == 0.0) {
             return 1;
         }
+
+        if (max_row != i) {
+            double *temp_row = mat->data[i];
+            mat->data[i] = mat->data[max_row];
+            mat->data[max_row] = temp_row;
+
+            double temp_b = b->data[i][0];
+            b->data[i][0] = b->data[max_row][0];
+            b->data[max_row][0] = temp_b;
+        }
+
         for (int j = i + 1; j < n; j++) {
             double factor = mat->data[j][i] / mat->data[i][i];
 
